@@ -15,8 +15,11 @@ import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as BlockedIpsRouteImport } from './routes/blocked-ips'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LogsRouteImport } from './routes/logs'
 import { Route as MlRouteImport } from './routes/ml'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as RequestsRouteImport } from './routes/requests'
 import { Route as ThreatsRouteImport } from './routes/threats'
 
@@ -50,6 +53,16 @@ const BlockedIpsRoute = BlockedIpsRouteImport.update({
   path: '/blocked-ips',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LogsRoute = LogsRouteImport.update({
   id: '/logs',
   path: '/logs',
@@ -58,6 +71,11 @@ const LogsRoute = LogsRouteImport.update({
 const MlRoute = MlRouteImport.update({
   id: '/ml',
   path: '/ml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RequestsRoute = RequestsRouteImport.update({
@@ -78,8 +96,11 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AnalyticsRoute
   '/api-docs': typeof ApiDocsRoute
   '/blocked-ips': typeof BlockedIpsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/ml': typeof MlRoute
+  '/register': typeof RegisterRoute
   '/requests': typeof RequestsRoute
   '/threats': typeof ThreatsRoute
 }
@@ -90,8 +111,11 @@ export interface FileRoutesByTo {
   '/analytics': typeof AnalyticsRoute
   '/api-docs': typeof ApiDocsRoute
   '/blocked-ips': typeof BlockedIpsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/ml': typeof MlRoute
+  '/register': typeof RegisterRoute
   '/requests': typeof RequestsRoute
   '/threats': typeof ThreatsRoute
 }
@@ -103,8 +127,11 @@ export interface FileRoutesById {
   '/analytics': typeof AnalyticsRoute
   '/api-docs': typeof ApiDocsRoute
   '/blocked-ips': typeof BlockedIpsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
   '/logs': typeof LogsRoute
   '/ml': typeof MlRoute
+  '/register': typeof RegisterRoute
   '/requests': typeof RequestsRoute
   '/threats': typeof ThreatsRoute
 }
@@ -117,8 +144,11 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-docs'
     | '/blocked-ips'
+    | '/forgot-password'
+    | '/login'
     | '/logs'
     | '/ml'
+    | '/register'
     | '/requests'
     | '/threats'
   fileRoutesByTo: FileRoutesByTo
@@ -129,8 +159,11 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-docs'
     | '/blocked-ips'
+    | '/forgot-password'
+    | '/login'
     | '/logs'
     | '/ml'
+    | '/register'
     | '/requests'
     | '/threats'
   id:
@@ -141,8 +174,11 @@ export interface FileRouteTypes {
     | '/analytics'
     | '/api-docs'
     | '/blocked-ips'
+    | '/forgot-password'
+    | '/login'
     | '/logs'
     | '/ml'
+    | '/register'
     | '/requests'
     | '/threats'
   fileRoutesById: FileRoutesById
@@ -154,8 +190,11 @@ export interface RootRouteChildren {
   AnalyticsRoute: typeof AnalyticsRoute
   ApiDocsRoute: typeof ApiDocsRoute
   BlockedIpsRoute: typeof BlockedIpsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
   LogsRoute: typeof LogsRoute
   MlRoute: typeof MlRoute
+  RegisterRoute: typeof RegisterRoute
   RequestsRoute: typeof RequestsRoute
   ThreatsRoute: typeof ThreatsRoute
 }
@@ -204,6 +243,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlockedIpsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/logs': {
       id: '/logs'
       path: '/logs'
@@ -216,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/ml'
       fullPath: '/ml'
       preLoaderRoute: typeof MlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/requests': {
@@ -242,8 +302,11 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyticsRoute: AnalyticsRoute,
   ApiDocsRoute: ApiDocsRoute,
   BlockedIpsRoute: BlockedIpsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
   LogsRoute: LogsRoute,
   MlRoute: MlRoute,
+  RegisterRoute: RegisterRoute,
   RequestsRoute: RequestsRoute,
   ThreatsRoute: ThreatsRoute,
 }
