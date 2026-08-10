@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { FileDown, FileText } from "lucide-react";
+import { Activity, FileDown, FileText, ShieldAlert, ShieldBan, Timer } from "lucide-react";
 import { toast } from "sonner";
 import {
   Area,
@@ -21,7 +21,6 @@ import { StatCard } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Activity, ShieldAlert, ShieldBan, Timer } from "lucide-react";
 import { compact, requestsPerHour, responseTimeSeries, threatTimeline, topApis, trafficTrend } from "@/lib/mock-data";
 import { downloadFile, toCsv } from "@/services/monitoring";
 
@@ -59,7 +58,8 @@ const RANGES = {
 function Analytics() {
   const [range, setRange] = useState<keyof typeof RANGES>("weekly");
   const report = RANGES[range];
-  const trend = trafficTrend.slice(-report.slice === 1 ? -7 : -report.slice);
+  const windowSize = report.slice === 1 ? 7 : report.slice;
+  const trend = trafficTrend.slice(-windowSize);
 
   return (
     <ConsoleLayout>
@@ -72,10 +72,7 @@ function Analytics() {
               variant="outline"
               size="sm"
               onClick={() =>
-                downloadFile(
-                  `sentinel-${range}-report.csv`,
-                  toCsv(trafficTrend.slice(-report.slice === 1 ? -7 : -report.slice)),
-                )
+                downloadFile(`sentinel-${range}-report.csv`, toCsv(trend))
               }
             >
               <FileDown className="size-3.5" />
