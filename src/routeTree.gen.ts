@@ -10,16 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
+import { Route as ApiDocsRouteImport } from './routes/api-docs'
 import { Route as BlockedIpsRouteImport } from './routes/blocked-ips'
 import { Route as LogsRouteImport } from './routes/logs'
+import { Route as MlRouteImport } from './routes/ml'
 import { Route as RequestsRouteImport } from './routes/requests'
 import { Route as ThreatsRouteImport } from './routes/threats'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlertsRoute = AlertsRouteImport.update({
@@ -32,6 +40,11 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDocsRoute = ApiDocsRouteImport.update({
+  id: '/api-docs',
+  path: '/api-docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlockedIpsRoute = BlockedIpsRouteImport.update({
   id: '/blocked-ips',
   path: '/blocked-ips',
@@ -40,6 +53,11 @@ const BlockedIpsRoute = BlockedIpsRouteImport.update({
 const LogsRoute = LogsRouteImport.update({
   id: '/logs',
   path: '/logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MlRoute = MlRouteImport.update({
+  id: '/ml',
+  path: '/ml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RequestsRoute = RequestsRouteImport.update({
@@ -55,29 +73,38 @@ const ThreatsRoute = ThreatsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
+  '/api-docs': typeof ApiDocsRoute
   '/blocked-ips': typeof BlockedIpsRoute
   '/logs': typeof LogsRoute
+  '/ml': typeof MlRoute
   '/requests': typeof RequestsRoute
   '/threats': typeof ThreatsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
+  '/api-docs': typeof ApiDocsRoute
   '/blocked-ips': typeof BlockedIpsRoute
   '/logs': typeof LogsRoute
+  '/ml': typeof MlRoute
   '/requests': typeof RequestsRoute
   '/threats': typeof ThreatsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/alerts': typeof AlertsRoute
   '/analytics': typeof AnalyticsRoute
+  '/api-docs': typeof ApiDocsRoute
   '/blocked-ips': typeof BlockedIpsRoute
   '/logs': typeof LogsRoute
+  '/ml': typeof MlRoute
   '/requests': typeof RequestsRoute
   '/threats': typeof ThreatsRoute
 }
@@ -85,38 +112,50 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/alerts'
     | '/analytics'
+    | '/api-docs'
     | '/blocked-ips'
     | '/logs'
+    | '/ml'
     | '/requests'
     | '/threats'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/alerts'
     | '/analytics'
+    | '/api-docs'
     | '/blocked-ips'
     | '/logs'
+    | '/ml'
     | '/requests'
     | '/threats'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/alerts'
     | '/analytics'
+    | '/api-docs'
     | '/blocked-ips'
     | '/logs'
+    | '/ml'
     | '/requests'
     | '/threats'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AlertsRoute: typeof AlertsRoute
   AnalyticsRoute: typeof AnalyticsRoute
+  ApiDocsRoute: typeof ApiDocsRoute
   BlockedIpsRoute: typeof BlockedIpsRoute
   LogsRoute: typeof LogsRoute
+  MlRoute: typeof MlRoute
   RequestsRoute: typeof RequestsRoute
   ThreatsRoute: typeof ThreatsRoute
 }
@@ -128,6 +167,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/alerts': {
@@ -144,6 +190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnalyticsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api-docs': {
+      id: '/api-docs'
+      path: '/api-docs'
+      fullPath: '/api-docs'
+      preLoaderRoute: typeof ApiDocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blocked-ips': {
       id: '/blocked-ips'
       path: '/blocked-ips'
@@ -156,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/logs'
       fullPath: '/logs'
       preLoaderRoute: typeof LogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ml': {
+      id: '/ml'
+      path: '/ml'
+      fullPath: '/ml'
+      preLoaderRoute: typeof MlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/requests': {
@@ -177,10 +237,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AlertsRoute: AlertsRoute,
   AnalyticsRoute: AnalyticsRoute,
+  ApiDocsRoute: ApiDocsRoute,
   BlockedIpsRoute: BlockedIpsRoute,
   LogsRoute: LogsRoute,
+  MlRoute: MlRoute,
   RequestsRoute: RequestsRoute,
   ThreatsRoute: ThreatsRoute,
 }
