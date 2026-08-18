@@ -14,16 +14,506 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      alerts: {
+        Row: {
+          acknowledged_by: string | null
+          category: string
+          created_at: string
+          detail: string
+          endpoint: string | null
+          evidence: Json
+          id: string
+          is_demo: boolean
+          occurred_at: string
+          resolution_note: string | null
+          resolved_by: string | null
+          severity: Database["public"]["Enums"]["severity_level"]
+          source_ip: string | null
+          status: Database["public"]["Enums"]["alert_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          acknowledged_by?: string | null
+          category: string
+          created_at?: string
+          detail?: string
+          endpoint?: string | null
+          evidence?: Json
+          id?: string
+          is_demo?: boolean
+          occurred_at?: string
+          resolution_note?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["severity_level"]
+          source_ip?: string | null
+          status?: Database["public"]["Enums"]["alert_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_by?: string | null
+          category?: string
+          created_at?: string
+          detail?: string
+          endpoint?: string | null
+          evidence?: Json
+          id?: string
+          is_demo?: boolean
+          occurred_at?: string
+          resolution_note?: string | null
+          resolved_by?: string | null
+          severity?: Database["public"]["Enums"]["severity_level"]
+          source_ip?: string | null
+          status?: Database["public"]["Enums"]["alert_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      api_requests: {
+        Row: {
+          anomaly_score: number
+          created_at: string
+          detector: string
+          endpoint: string
+          geo: string | null
+          headers: Json
+          id: string
+          ip: string
+          is_demo: boolean
+          metadata: Json
+          method: string
+          occurred_at: string
+          request_body: string | null
+          response_time_ms: number
+          status_code: number
+          subject: string | null
+          token_id: string | null
+          token_valid: boolean | null
+          user_agent: string | null
+          verdict: Database["public"]["Enums"]["verdict_type"]
+        }
+        Insert: {
+          anomaly_score?: number
+          created_at?: string
+          detector?: string
+          endpoint: string
+          geo?: string | null
+          headers?: Json
+          id?: string
+          ip: string
+          is_demo?: boolean
+          metadata?: Json
+          method: string
+          occurred_at?: string
+          request_body?: string | null
+          response_time_ms?: number
+          status_code: number
+          subject?: string | null
+          token_id?: string | null
+          token_valid?: boolean | null
+          user_agent?: string | null
+          verdict?: Database["public"]["Enums"]["verdict_type"]
+        }
+        Update: {
+          anomaly_score?: number
+          created_at?: string
+          detector?: string
+          endpoint?: string
+          geo?: string | null
+          headers?: Json
+          id?: string
+          ip?: string
+          is_demo?: boolean
+          metadata?: Json
+          method?: string
+          occurred_at?: string
+          request_body?: string | null
+          response_time_ms?: number
+          status_code?: number
+          subject?: string | null
+          token_id?: string | null
+          token_valid?: boolean | null
+          user_agent?: string | null
+          verdict?: Database["public"]["Enums"]["verdict_type"]
+        }
+        Relationships: []
+      }
+      api_tokens: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          failures: number
+          id: string
+          ips: string[]
+          is_demo: boolean
+          issued_at: string
+          last_seen_at: string | null
+          state: Database["public"]["Enums"]["token_state"]
+          subject: string | null
+          token_id: string
+          updated_at: string
+          uses: number
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          failures?: number
+          id?: string
+          ips?: string[]
+          is_demo?: boolean
+          issued_at?: string
+          last_seen_at?: string | null
+          state?: Database["public"]["Enums"]["token_state"]
+          subject?: string | null
+          token_id: string
+          updated_at?: string
+          uses?: number
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          failures?: number
+          id?: string
+          ips?: string[]
+          is_demo?: boolean
+          issued_at?: string
+          last_seen_at?: string | null
+          state?: Database["public"]["Enums"]["token_state"]
+          subject?: string | null
+          token_id?: string
+          updated_at?: string
+          uses?: number
+        }
+        Relationships: []
+      }
+      blocked_ips: {
+        Row: {
+          active: boolean
+          blocked_at: string
+          created_at: string
+          created_by: string | null
+          expires_at: string | null
+          geo: string | null
+          hits: number
+          id: string
+          ip: string
+          is_demo: boolean
+          permanent: boolean
+          reason: string
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          blocked_at?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          geo?: string | null
+          hits?: number
+          id?: string
+          ip: string
+          is_demo?: boolean
+          permanent?: boolean
+          reason: string
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          blocked_at?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string | null
+          geo?: string | null
+          hits?: number
+          id?: string
+          ip?: string
+          is_demo?: boolean
+          permanent?: boolean
+          reason?: string
+          source?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      detection_settings: {
+        Row: {
+          algorithm: string
+          contamination: number
+          created_at: string
+          external_service_url: string | null
+          features: string[]
+          id: string
+          last_evaluated_at: string | null
+          last_trained_at: string | null
+          mode: string
+          notes: string | null
+          score_threshold: number
+          updated_at: string
+          window_minutes: number
+        }
+        Insert: {
+          algorithm?: string
+          contamination?: number
+          created_at?: string
+          external_service_url?: string | null
+          features?: string[]
+          id?: string
+          last_evaluated_at?: string | null
+          last_trained_at?: string | null
+          mode?: string
+          notes?: string | null
+          score_threshold?: number
+          updated_at?: string
+          window_minutes?: number
+        }
+        Update: {
+          algorithm?: string
+          contamination?: number
+          created_at?: string
+          external_service_url?: string | null
+          features?: string[]
+          id?: string
+          last_evaluated_at?: string | null
+          last_trained_at?: string | null
+          mode?: string
+          notes?: string | null
+          score_threshold?: number
+          updated_at?: string
+          window_minutes?: number
+        }
+        Relationships: []
+      }
+      ingest_keys: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          events_received: number
+          id: string
+          key: string
+          label: string
+          last_used_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          events_received?: number
+          id?: string
+          key: string
+          label?: string
+          last_used_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          events_received?: number
+          id?: string
+          key?: string
+          label?: string
+          last_used_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      rate_limit_policies: {
+        Row: {
+          action: string
+          block_minutes: number
+          created_at: string
+          enabled: boolean
+          id: string
+          per_day: number
+          per_hour: number
+          per_minute: number
+          scope: string
+          updated_at: string
+        }
+        Insert: {
+          action?: string
+          block_minutes?: number
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          per_day?: number
+          per_hour?: number
+          per_minute?: number
+          scope: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          block_minutes?: number
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          per_day?: number
+          per_hour?: number
+          per_minute?: number
+          scope?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      security_logs: {
+        Row: {
+          actor: string | null
+          actor_id: string | null
+          channel: string
+          created_at: string
+          id: string
+          ip: string | null
+          is_demo: boolean
+          message: string
+          metadata: Json
+          occurred_at: string
+          severity: Database["public"]["Enums"]["severity_level"]
+        }
+        Insert: {
+          actor?: string | null
+          actor_id?: string | null
+          channel?: string
+          created_at?: string
+          id?: string
+          ip?: string | null
+          is_demo?: boolean
+          message: string
+          metadata?: Json
+          occurred_at?: string
+          severity?: Database["public"]["Enums"]["severity_level"]
+        }
+        Update: {
+          actor?: string | null
+          actor_id?: string | null
+          channel?: string
+          created_at?: string
+          id?: string
+          ip?: string | null
+          is_demo?: boolean
+          message?: string
+          metadata?: Json
+          occurred_at?: string
+          severity?: Database["public"]["Enums"]["severity_level"]
+        }
+        Relationships: []
+      }
+      threats: {
+        Row: {
+          confidence: number
+          created_at: string
+          detector: string
+          endpoint: string | null
+          features: Json
+          id: string
+          ip: string
+          is_demo: boolean
+          is_ml: boolean
+          occurred_at: string
+          reasons: string[]
+          verdict: Database["public"]["Enums"]["verdict_type"]
+        }
+        Insert: {
+          confidence?: number
+          created_at?: string
+          detector?: string
+          endpoint?: string | null
+          features?: Json
+          id?: string
+          ip: string
+          is_demo?: boolean
+          is_ml?: boolean
+          occurred_at?: string
+          reasons?: string[]
+          verdict?: Database["public"]["Enums"]["verdict_type"]
+        }
+        Update: {
+          confidence?: number
+          created_at?: string
+          detector?: string
+          endpoint?: string | null
+          features?: Json
+          id?: string
+          ip?: string
+          is_demo?: boolean
+          is_ml?: boolean
+          occurred_at?: string
+          reasons?: string[]
+          verdict?: Database["public"]["Enums"]["verdict_type"]
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      alert_status: "open" | "acknowledged" | "resolved"
+      app_role: "admin" | "analyst" | "user"
+      severity_level: "low" | "medium" | "high" | "critical"
+      token_state: "active" | "expired" | "revoked" | "blacklisted"
+      verdict_type: "normal" | "suspicious"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +640,12 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      alert_status: ["open", "acknowledged", "resolved"],
+      app_role: ["admin", "analyst", "user"],
+      severity_level: ["low", "medium", "high", "critical"],
+      token_state: ["active", "expired", "revoked", "blacklisted"],
+      verdict_type: ["normal", "suspicious"],
+    },
   },
 } as const
