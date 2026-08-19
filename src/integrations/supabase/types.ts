@@ -188,6 +188,39 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          occurred_at: string
+          target: string | null
+        }
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          occurred_at?: string
+          target?: string | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          occurred_at?: string
+          target?: string | null
+        }
+        Relationships: []
+      }
       blocked_ips: {
         Row: {
           active: boolean
@@ -499,6 +532,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      dashboard_metrics: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -507,6 +541,58 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      request_rate: {
+        Args: { _minutes?: number }
+        Returns: {
+          bucket: string
+          errors: number
+          requests: number
+          suspicious: number
+        }[]
+      }
+      status_distribution: {
+        Args: never
+        Returns: {
+          code: string
+          count: number
+        }[]
+      }
+      threat_categories: {
+        Args: never
+        Returns: {
+          name: string
+          value: number
+        }[]
+      }
+      top_clients: {
+        Args: { _limit?: number }
+        Returns: {
+          geo: string
+          ip: string
+          max_score: number
+          requests: number
+          suspicious: number
+        }[]
+      }
+      top_endpoints: {
+        Args: { _limit?: number }
+        Returns: {
+          endpoint: string
+          errors: number
+          p95_ms: number
+          requests: number
+          suspicious: number
+        }[]
+      }
+      traffic_by_hour: {
+        Args: { _hours?: number }
+        Returns: {
+          blocked: number
+          bucket: string
+          errors: number
+          requests: number
+        }[]
+      }
     }
     Enums: {
       alert_status: "open" | "acknowledged" | "resolved"
