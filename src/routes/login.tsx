@@ -1,22 +1,26 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/layouts/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/context/auth-context";
-import type { Role } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign in — Sentinel" },
-      { name: "description", content: "Sign in to the Sentinel API monitoring and threat detection console." },
-      { property: "og:title", content: "Sign in — Sentinel" },
-      { property: "og:description", content: "Access the API threat detection console." },
+      { title: "Sign in — Sentinel API Threat Detection" },
+      {
+        name: "description",
+        content: "Sign in to the Sentinel console to monitor REST API traffic, threats and security alerts in real time.",
+      },
+      { property: "og:title", content: "Sign in — Sentinel API Threat Detection" },
+      { property: "og:description", content: "Authenticate to access the API threat detection console." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LoginPage,
@@ -28,14 +32,18 @@ const schema = z.object({
 });
 
 function LoginPage() {
-  const { signIn } = useAuth();
+  const { signIn, session, ready } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admin@sentinel.dev");
-  const [password, setPassword] = useState("SentinelDemo1");
-  const [role, setRole] = useState<Role>("admin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (ready && session) void navigate({ to: "/", replace: true });
+  }, [ready, session, navigate]);
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse({ email, password });
     if (!parsed.success) {
@@ -45,15 +53,27 @@ function LoginPage() {
       return;
     }
     setErrors({});
-    signIn(parsed.data.email, role);
-    toast.success("Signed in — access token issued (15 min TTL)");
-    void navigate({ to: "/" });
+    setBusy(true);
+    try {
+      await signIn(parsed.data.email, parsed.data.password);
+      toast.success("Signed in");
+      void navigate({ to: "/", replace: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Sign in failed";
+      toast.error(
+        /confirm/i.test(message)
+          ? "Email not confirmed yet — check your inbox for the confirmation link."
+          : message,
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <AuthShell
       title="Sign in"
-      subtitle="Demo credentials are pre-filled. This build issues a mock JWT pair client-side."
+      subtitle="Authenticate with your Sentinel account to reach the monitoring console."
       footer={
         <>
           No account?{" "}
@@ -63,12 +83,20 @@ function LoginPage() {
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="space-y-4" noValidate>
         <div>
           <Label htmlFor="email" className="text-xs">
             Email
           </Label>
-          <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" maxLength={255} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mt-1.5"
+            maxLength={255}
+          />
           {errors["email"] ? <p className="mt-1 text-xs text-destructive">{errors["email"]}</p> : null}
         </div>
         <div>
@@ -83,6 +111,7 @@ function LoginPage() {
           <Input
             id="password"
             type="password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="mt-1.5"
@@ -90,20 +119,8 @@ function LoginPage() {
           />
           {errors["password"] ? <p className="mt-1 text-xs text-destructive">{errors["password"]}</p> : null}
         </div>
-        <div>
-          <Label className="text-xs">Sign in as</Label>
-          <Select value={role} onValueChange={(v) => setRole(v as Role)}>
-            <SelectTrigger className="mt-1.5">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="admin">Administrator</SelectItem>
-              <SelectItem value="analyst">Security analyst</SelectItem>
-              <SelectItem value="user">Read-only user</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" disabled={busy}>
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null}
           Sign in
         </Button>
       </form>
