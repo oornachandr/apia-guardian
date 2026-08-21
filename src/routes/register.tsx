@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Loader2, MailCheck } from "lucide-react";
 import { AuthShell } from "@/layouts/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,10 +12,12 @@ import { useAuth } from "@/context/auth-context";
 export const Route = createFileRoute("/register")({
   head: () => ({
     meta: [
-      { title: "Create account — Sentinel" },
-      { name: "description", content: "Register an operator account for the Sentinel API monitoring console." },
-      { property: "og:title", content: "Create account — Sentinel" },
+      { title: "Create account — Sentinel API Monitoring" },
+      { name: "description", content: "Register an operator account for the Sentinel API monitoring and threat detection console." },
+      { property: "og:title", content: "Create account — Sentinel API Monitoring" },
       { property: "og:description", content: "Register for the API threat detection console." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: RegisterPage,
@@ -35,12 +38,14 @@ const schema = z
   .refine((v) => v.password === v.confirm, { message: "Passwords do not match", path: ["confirm"] });
 
 function RegisterPage() {
-  const { signIn } = useAuth();
+  const { signUp } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
@@ -50,12 +55,24 @@ function RegisterPage() {
       return;
     }
     setErrors({});
-    signIn(parsed.data.email, "user");
-    toast.success("Account created — password hashed with bcrypt");
-    void navigate({ to: "/" });
+    setBusy(true);
+    try {
+      const { needsConfirmation } = await signUp(parsed.data.email, parsed.data.password, parsed.data.name);
+      if (needsConfirmation) {
+        setSent(true);
+        toast.success("Account created — confirm your email to sign in");
+      } else {
+        toast.success("Account created");
+        void navigate({ to: "/dashboard", replace: true });
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Registration failed");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const field = (key: keyof typeof form, label: string, type = "text") => (
+  const field = (key: keyof typeof form, label: string, type = "text", autoComplete?: string) => (
     <div>
       <Label htmlFor={key} className="text-xs">
         {label}
@@ -63,6 +80,7 @@ function RegisterPage() {
       <Input
         id={key}
         type={type}
+        autoComplete={autoComplete}
         value={form[key]}
         onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
         className="mt-1.5"
@@ -74,8 +92,12 @@ function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create account"
-      subtitle="New accounts start with the read-only role. An administrator can elevate them later."
+      title={sent ? "Confirm your email" : "Create account"}
+      subtitle={
+        sent
+          ? "We sent a confirmation link. Open it, then sign in to reach the console."
+          : "The first account created becomes administrator. Later accounts start as analyst."
+      }
       footer={
         <>
           Already registered?{" "}
@@ -85,15 +107,28 @@ function RegisterPage() {
         </>
       }
     >
-      <form onSubmit={submit} className="space-y-3.5">
-        {field("name", "Full name")}
-        {field("email", "Email", "email")}
-        {field("password", "Password", "password")}
-        {field("confirm", "Confirm password", "password")}
-        <Button type="submit" className="w-full">
-          Create account
-        </Button>
-      </form>
+      {sent ? (
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 rounded-md border border-success/30 bg-success/10 p-3 text-xs text-success">
+            <MailCheck className="mt-0.5 size-4 shrink-0" />
+            <p>Confirmation email sent to {form.email}. The link returns you here.</p>
+          </div>
+          <Button variant="outline" className="w-full" onClick={() => navigate({ to: "/login" })}>
+            Go to sign in
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={submit} className="space-y-3.5" noValidate>
+          {field("name", "Full name", "text", "name")}
+          {field("email", "Email", "email", "email")}
+          {field("password", "Password", "password", "new-password")}
+          {field("confirm", "Confirm password", "password", "new-password")}
+          <Button type="submit" className="w-full" disabled={busy}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+            Create account
+          </Button>
+        </form>
+      )}
     </AuthShell>
   );
 }
