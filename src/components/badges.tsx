@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
-import type { Severity } from "@/lib/mock-data";
+
+export type Severity = "low" | "medium" | "high" | "critical";
 
 const pill = cva(
   "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide num",
@@ -21,16 +22,24 @@ const pill = cva(
 
 export type Tone = NonNullable<VariantProps<typeof pill>["tone"]>;
 
-export function Pill({ tone, className, children }: VariantProps<typeof pill> & { className?: string; children: React.ReactNode }) {
+export function Pill({
+  tone,
+  className,
+  children,
+}: VariantProps<typeof pill> & { className?: string; children: React.ReactNode }) {
   return <span className={cn(pill({ tone }), className)}>{children}</span>;
 }
 
-export function SeverityBadge({ severity }: { severity: Severity }) {
-  return <Pill tone={severity}>{severity}</Pill>;
+export function SeverityBadge({ severity }: { severity: string }) {
+  const tone = (["low", "medium", "high", "critical"] as const).includes(severity as Severity)
+    ? (severity as Tone)
+    : "neutral";
+  return <Pill tone={tone}>{severity}</Pill>;
 }
 
 export function StatusBadge({ code }: { code: number }) {
-  const tone: Tone = code < 300 ? "success" : code < 400 ? "neutral" : code === 429 ? "critical" : code < 500 ? "medium" : "critical";
+  const tone: Tone =
+    code < 300 ? "success" : code < 400 ? "neutral" : code === 429 ? "critical" : code < 500 ? "medium" : "critical";
   return <Pill tone={tone}>{code}</Pill>;
 }
 
