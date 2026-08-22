@@ -1,4 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   BadgeCheck,
@@ -6,6 +7,7 @@ import {
   BrainCircuit,
   ChartNoAxesCombined,
   FileText,
+  FlaskConical,
   Gauge,
   LogOut,
   Menu,
@@ -22,35 +24,48 @@ import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/badges";
 import { useTheme } from "@/context/theme-context";
 import { useAuth } from "@/context/auth-context";
-import { alerts } from "@/lib/mock-data";
+import { useRealtime } from "@/context/realtime-context";
+import { useMetrics } from "@/lib/queries";
+import { relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/", label: "Overview", icon: Gauge },
+  { to: "/dashboard", label: "Overview", icon: Gauge },
   { to: "/requests", label: "API Requests", icon: Activity },
   { to: "/threats", label: "Threat Engine", icon: Shield },
   { to: "/alerts", label: "Alerts", icon: Siren },
   { to: "/blocked-ips", label: "Blocked IPs", icon: ShieldBan },
   { to: "/logs", label: "Logs", icon: FileText },
   { to: "/analytics", label: "Analytics", icon: ChartNoAxesCombined },
-  { to: "/ml", label: "ML Model", icon: BrainCircuit },
+  { to: "/ml", label: "Detection Engine", icon: BrainCircuit },
+  { to: "/test-lab", label: "Security Test Lab", icon: FlaskConical },
   { to: "/admin", label: "Admin Panel", icon: Users },
   { to: "/api-docs", label: "API Docs", icon: BookOpen },
 ] as const;
 
-const openAlerts = alerts.filter((a) => a.status === "open").length;
-
 export function ConsoleLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggle } = useTheme();
-  const { session, signOut } = useAuth();
+  const { email, role, signOut } = useAuth();
+  const { status, lastEventAt } = useRealtime();
+  const { data: metrics } = useMetrics();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  const openAlerts = metrics?.alerts_open ?? 0;
+
+  const handleSignOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOut();
+    void navigate({ to: "/login", replace: true });
+  };
+
   const nav = (
-    <nav className="flex flex-1 flex-col gap-0.5 px-2">
+    <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-4">
       {NAV.map(({ to, label, icon: Icon }) => {
-        const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+        const active = pathname === to || pathname.startsWith(`${to}/`);
         return (
           <Link
             key={to}
@@ -94,8 +109,8 @@ export function ConsoleLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2 rounded-md bg-sidebar-accent/50 px-2.5 py-2">
             <BadgeCheck className="size-4 text-success" />
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-xs font-medium">{session?.email ?? "guest@sentinel.dev"}</p>
-              <p className="text-[11px] uppercase text-muted-foreground">{session?.role ?? "viewer"}</p>
+              <p className="truncate text-xs font-medium">{email ?? "—"}</p>
+              <p className="text-[11px] uppercase text-muted-foreground">{role ?? "loading…"}</p>
             </div>
           </div>
         </div>
@@ -127,25 +142,27 @@ export function ConsoleLayout({ children }: { children: ReactNode }) {
           </Button>
           <div className="flex items-center gap-2">
             <span className="relative grid size-2 place-items-center">
-              <span className="absolute size-2 animate-ping rounded-full bg-success/70" />
-              <span className="size-2 rounded-full bg-success" />
+              {status === "live" ? (
+                <>
+                  <span className="absolute size-2 animate-ping rounded-full bg-success/70" />
+                  <span className="size-2 rounded-full bg-success" />
+                </>
+              ) : (
+                <span
+                  className={cn("size-2 rounded-full", status === "connecting" ? "bg-warning" : "bg-critical")}
+                />
+              )}
             </span>
-            <span className="text-xs text-muted-foreground">
-              Live collector · <span className="num">8</span> endpoints monitored
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {status === "live" ? "Live" : status === "connecting" ? "Connecting…" : "Offline"}
+              {lastEventAt ? <> · last event {relativeTime(lastEventAt)}</> : null}
             </span>
           </div>
           <div className="ml-auto flex items-center gap-1.5">
             <Button variant="ghost" size="icon" aria-label="Toggle theme" onClick={toggle}>
               {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                signOut();
-                navigate({ to: "/login" });
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={handleSignOut}>
               <LogOut className="size-3.5" />
               Sign out
             </Button>
