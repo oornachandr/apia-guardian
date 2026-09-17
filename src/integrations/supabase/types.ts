@@ -274,6 +274,7 @@ export type Database = {
       }
       detection_settings: {
         Row: {
+          active_model_id: string | null
           algorithm: string
           contamination: number
           created_at: string
@@ -282,13 +283,18 @@ export type Database = {
           id: string
           last_evaluated_at: string | null
           last_trained_at: string | null
+          ml_enabled: boolean
+          ml_weight: number
           mode: string
+          n_estimators: number
           notes: string | null
+          sample_size: number
           score_threshold: number
           updated_at: string
           window_minutes: number
         }
         Insert: {
+          active_model_id?: string | null
           algorithm?: string
           contamination?: number
           created_at?: string
@@ -297,13 +303,18 @@ export type Database = {
           id?: string
           last_evaluated_at?: string | null
           last_trained_at?: string | null
+          ml_enabled?: boolean
+          ml_weight?: number
           mode?: string
+          n_estimators?: number
           notes?: string | null
+          sample_size?: number
           score_threshold?: number
           updated_at?: string
           window_minutes?: number
         }
         Update: {
+          active_model_id?: string | null
           algorithm?: string
           contamination?: number
           created_at?: string
@@ -312,13 +323,25 @@ export type Database = {
           id?: string
           last_evaluated_at?: string | null
           last_trained_at?: string | null
+          ml_enabled?: boolean
+          ml_weight?: number
           mode?: string
+          n_estimators?: number
           notes?: string | null
+          sample_size?: number
           score_threshold?: number
           updated_at?: string
           window_minutes?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "detection_settings_active_model_id_fkey"
+            columns: ["active_model_id"]
+            isOneToOne: false
+            referencedRelation: "ml_models"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ingest_keys: {
         Row: {
@@ -353,6 +376,66 @@ export type Database = {
           label?: string
           last_used_at?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      ml_models: {
+        Row: {
+          active: boolean
+          algorithm: string
+          contamination: number
+          created_at: string
+          feature_importance: Json
+          features: string[]
+          id: string
+          metrics: Json
+          model: Json
+          n_estimators: number
+          sample_size: number
+          score_cutoff: number
+          trained_at: string
+          trained_by: string | null
+          training_ms: number
+          training_samples: number
+          version: number
+        }
+        Insert: {
+          active?: boolean
+          algorithm?: string
+          contamination?: number
+          created_at?: string
+          feature_importance?: Json
+          features?: string[]
+          id?: string
+          metrics?: Json
+          model?: Json
+          n_estimators?: number
+          sample_size?: number
+          score_cutoff?: number
+          trained_at?: string
+          trained_by?: string | null
+          training_ms?: number
+          training_samples?: number
+          version: number
+        }
+        Update: {
+          active?: boolean
+          algorithm?: string
+          contamination?: number
+          created_at?: string
+          feature_importance?: Json
+          features?: string[]
+          id?: string
+          metrics?: Json
+          model?: Json
+          n_estimators?: number
+          sample_size?: number
+          score_cutoff?: number
+          trained_at?: string
+          trained_by?: string | null
+          training_ms?: number
+          training_samples?: number
+          version?: number
         }
         Relationships: []
       }
@@ -541,6 +624,26 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      ml_model_summary: {
+        Args: never
+        Returns: {
+          active: boolean
+          algorithm: string
+          contamination: number
+          feature_importance: Json
+          features: string[]
+          id: string
+          metrics: Json
+          n_estimators: number
+          sample_size: number
+          score_cutoff: number
+          trained_at: string
+          training_ms: number
+          training_samples: number
+          version: number
+        }[]
+      }
+      ml_scoring_stats: { Args: never; Returns: Json }
       request_rate: {
         Args: { _minutes?: number }
         Returns: {
