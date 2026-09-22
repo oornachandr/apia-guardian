@@ -93,6 +93,12 @@ export const Route = createFileRoute("/api/public/ingest")({
         for (const event of events) {
           const result = await processEvent(supabaseAdmin, {
             ...event,
+            geo: event.geo ?? null,
+            userAgent: event.userAgent ?? null,
+            subject: event.subject ?? null,
+            tokenId: event.tokenId ?? null,
+            tokenValid: event.tokenValid ?? null,
+            requestBody: event.requestBody ?? null,
             headers: redact(event.headers),
             source: "external",
           });

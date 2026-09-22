@@ -197,7 +197,7 @@ export async function trainAndActivate(
       score_cutoff: cutoff,
       metrics,
       feature_importance: featureImportance(model),
-      model: model as unknown as Record<string, unknown>,
+      model: JSON.parse(JSON.stringify(model)),
       active: true,
       trained_by: options.trainedBy ?? null,
       training_ms: trainingMs,
