@@ -24,6 +24,7 @@ import { Route as AuthenticatedBlockedIpsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedLogsRouteImport } from './routes/_authenticated/logs'
 import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
+import { Route as AuthenticatedTestLabRouteImport } from './routes/_authenticated/test-lab'
 import { Route as AuthenticatedThreatsRouteImport } from './routes/_authenticated/threats'
 import { Route as ApiPublicIngestRouteImport } from './routes/api/public/ingest'
 
@@ -101,6 +102,11 @@ const AuthenticatedRequestsRoute = AuthenticatedRequestsRouteImport.update({
   path: '/requests',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTestLabRoute = AuthenticatedTestLabRouteImport.update({
+  id: '/test-lab',
+  path: '/test-lab',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedThreatsRoute = AuthenticatedThreatsRouteImport.update({
   id: '/threats',
   path: '/threats',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/logs': typeof AuthenticatedLogsRoute
   '/requests': typeof AuthenticatedRequestsRoute
+  '/test-lab': typeof AuthenticatedTestLabRoute
   '/threats': typeof AuthenticatedThreatsRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
 }
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/logs': typeof AuthenticatedLogsRoute
   '/requests': typeof AuthenticatedRequestsRoute
+  '/test-lab': typeof AuthenticatedTestLabRoute
   '/threats': typeof AuthenticatedThreatsRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
 }
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/logs': typeof AuthenticatedLogsRoute
   '/_authenticated/requests': typeof AuthenticatedRequestsRoute
+  '/_authenticated/test-lab': typeof AuthenticatedTestLabRoute
   '/_authenticated/threats': typeof AuthenticatedThreatsRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
 }
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/logs'
     | '/requests'
+    | '/test-lab'
     | '/threats'
     | '/api/public/ingest'
   fileRoutesByTo: FileRoutesByTo
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/logs'
     | '/requests'
+    | '/test-lab'
     | '/threats'
     | '/api/public/ingest'
   id:
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/logs'
     | '/_authenticated/requests'
+    | '/_authenticated/test-lab'
     | '/_authenticated/threats'
     | '/api/public/ingest'
   fileRoutesById: FileRoutesById
@@ -346,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/test-lab': {
+      id: '/_authenticated/test-lab'
+      path: '/test-lab'
+      fullPath: '/test-lab'
+      preLoaderRoute: typeof AuthenticatedTestLabRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/threats': {
       id: '/_authenticated/threats'
       path: '/threats'
@@ -370,6 +389,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLogsRoute: typeof AuthenticatedLogsRoute
   AuthenticatedRequestsRoute: typeof AuthenticatedRequestsRoute
+  AuthenticatedTestLabRoute: typeof AuthenticatedTestLabRoute
   AuthenticatedThreatsRoute: typeof AuthenticatedThreatsRoute
 }
 
@@ -380,6 +400,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLogsRoute: AuthenticatedLogsRoute,
   AuthenticatedRequestsRoute: AuthenticatedRequestsRoute,
+  AuthenticatedTestLabRoute: AuthenticatedTestLabRoute,
   AuthenticatedThreatsRoute: AuthenticatedThreatsRoute,
 }
 
