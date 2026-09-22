@@ -21,15 +21,15 @@ export interface IngestEvent {
   statusCode: number;
   responseTimeMs: number;
   ip: string;
-  geo?: string | null;
-  userAgent?: string | null;
-  subject?: string | null;
-  tokenId?: string | null;
-  tokenValid?: boolean | null;
-  requestBody?: string | null;
-  headers?: Record<string, string>;
+  geo?: string | null | undefined;
+  userAgent?: string | null | undefined;
+  subject?: string | null | undefined;
+  tokenId?: string | null | undefined;
+  tokenValid?: boolean | null | undefined;
+  requestBody?: string | null | undefined;
+  headers?: Record<string, string> | undefined;
   /** Where the event came from: "external", "test-lab", … */
-  source?: string;
+  source?: string | undefined;
 }
 
 export interface DetectionResult {

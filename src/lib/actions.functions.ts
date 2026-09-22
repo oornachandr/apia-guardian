@@ -80,7 +80,7 @@ async function audit(
     actor_email: actorEmail,
     action,
     target,
-    details,
+    details: JSON.parse(JSON.stringify(details)),
   });
 }
 
@@ -96,7 +96,10 @@ export const updateAlertStatus = createServerFn({ method: "POST" })
     if (data.status === "acknowledged") patch["acknowledged_by"] = context.userId;
     if (data.status === "resolved") patch["resolved_by"] = context.userId;
 
-    const { error } = await context.supabase.from("alerts").update(patch).eq("id", data.alertId);
+    const { error } = await context.supabase
+      .from("alerts")
+      .update(patch as never)
+      .eq("id", data.alertId);
     if (error) throw new Error(error.message);
 
     await audit(context.userId, emailOf(context.claims), `alert.${data.status}`, data.alertId, {
