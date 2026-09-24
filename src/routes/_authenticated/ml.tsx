@@ -3,7 +3,7 @@ import { useState } from "react";
 import { BrainCircuit, Database, Play, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ConsoleLayout, PageHeader } from "@/layouts/console-layout";
+import { PageHeader } from "@/layouts/console-layout";
 import { ChartFrame } from "@/components/chart-frame";
 import { Pill } from "@/components/badges";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { formatTime, mlSettings } from "@/lib/mock-data";
 
-export const Route = createFileRoute("/ml")({
+export const Route = createFileRoute("/_authenticated/ml")({
   head: () => ({
     meta: [
       { title: "Anomaly Model Settings — Sentinel" },
@@ -57,7 +57,7 @@ function MlSettings() {
   };
 
   return (
-    <ConsoleLayout>
+    <>
       <PageHeader
         title="Anomaly model"
         description="Isolation Forest configuration, feature attribution and retraining controls. An optional Local Outlier Factor pass can run as a second opinion on borderline scores."
@@ -173,6 +173,6 @@ function MlSettings() {
           </section>
         </div>
       </div>
-    </ConsoleLayout>
+    </>
   );
 }

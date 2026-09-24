@@ -2,12 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Copy, Terminal } from "lucide-react";
 import { toast } from "sonner";
-import { ConsoleLayout, PageHeader } from "@/layouts/console-layout";
+import { PageHeader } from "@/layouts/console-layout";
 import { Pill } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/api-docs")({
+export const Route = createFileRoute("/_authenticated/api-docs")({
   head: () => ({
     meta: [
       { title: "API Reference — Sentinel" },
@@ -140,7 +140,7 @@ function ApiDocs() {
   const [open, setOpen] = useState<string | null>(ENDPOINTS[0]!.path);
 
   return (
-    <ConsoleLayout>
+    <>
       <PageHeader
         title="API reference"
         description="Generated endpoint reference mirroring the Swagger UI served by the backend at /docs. Request and response payloads are illustrative."
@@ -212,6 +212,6 @@ function ApiDocs() {
           </section>
         ))}
       </div>
-    </ConsoleLayout>
+    </>
   );
 }

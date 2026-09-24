@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { KeyRound, ShieldCheck, SlidersHorizontal, UserCog } from "lucide-react";
 import { toast } from "sonner";
-import { ConsoleLayout, PageHeader } from "@/layouts/console-layout";
+import { PageHeader } from "@/layouts/console-layout";
 import { Pill, StateBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ import {
   type UserAccount,
 } from "@/lib/mock-data";
 
-export const Route = createFileRoute("/admin")({
+export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Admin Panel — Sentinel" },
@@ -45,7 +45,7 @@ function Admin() {
   };
 
   return (
-    <ConsoleLayout>
+    <>
       <PageHeader
         title="Admin panel"
         description="Role-based administration surface. Only accounts with the admin role can change policies, revoke tokens or edit denylists."
@@ -223,6 +223,6 @@ function Admin() {
           </div>
         </TabsContent>
       </Tabs>
-    </ConsoleLayout>
+    </>
   );
 }
