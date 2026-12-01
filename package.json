@@ -1,10 +1,17 @@
 {
-  "name": "apia-guardian-migrations",
+  "name": "apia-guardian",
   "private": true,
   "type": "module",
+  "workspaces": ["frontend"],
+  "scripts": {
+    "dev": "cd frontend && bun run dev",
+    "build": "cd frontend && bun run build",
+    "build:dev": "cd frontend && bun run build:dev"
+  },
   "devDependencies": {
     "drizzle-kit": "^0.31.10",
     "drizzle-orm": "^0.45.2",
-    "postgres": "^3.4.9"
+    "postgres": "^3.4.9",
+    "vite": "^8.2.0"
   }
 }

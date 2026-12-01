@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep Drizzle Kit declared at the repository root because its database configuration lives there.
+- The repository root is the workspace entry point: app commands delegate to `frontend`, and root-level tools stay declared there for resolution.
