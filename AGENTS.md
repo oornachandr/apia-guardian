@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- The repository root is the workspace entry point: app commands delegate to `frontend`, and root-level tools stay declared there for resolution.
+- The repository root is the workspace entry point: app commands delegate to `frontend`, and root-level tools stay declared there for resolution; frontend build scripts mirror `frontend/dist` to root `dist` because deployment reads the root output.
