@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
@@ -21,7 +21,7 @@ export type Database = {
           created_at: string
           detail: string
           endpoint: string | null
-          evidence: NonNullable<Json>
+          evidence: Json
           id: string
           is_demo: boolean
           occurred_at: string
@@ -33,14 +33,13 @@ export type Database = {
           title: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           acknowledged_by?: string | null
           category: string
           created_at?: string
           detail?: string
           endpoint?: string | null
-          evidence?: NonNullable<Json>
+          evidence?: Json
           id?: string
           is_demo?: boolean
           occurred_at?: string
@@ -58,7 +57,7 @@ export type Database = {
           created_at?: string
           detail?: string
           endpoint?: string | null
-          evidence?: NonNullable<Json>
+          evidence?: Json
           id?: string
           is_demo?: boolean
           occurred_at?: string
@@ -79,11 +78,11 @@ export type Database = {
           detector: string
           endpoint: string
           geo: string | null
-          headers: NonNullable<Json>
+          headers: Json
           id: string
           ip: string
           is_demo: boolean
-          metadata: NonNullable<Json>
+          metadata: Json
           method: string
           occurred_at: string
           request_body: string | null
@@ -95,18 +94,17 @@ export type Database = {
           user_agent: string | null
           verdict: Database["public"]["Enums"]["verdict_type"]
         }
-        ComputedFields: never
         Insert: {
           anomaly_score?: number
           created_at?: string
           detector?: string
           endpoint: string
           geo?: string | null
-          headers?: NonNullable<Json>
+          headers?: Json
           id?: string
           ip: string
           is_demo?: boolean
-          metadata?: NonNullable<Json>
+          metadata?: Json
           method: string
           occurred_at?: string
           request_body?: string | null
@@ -124,11 +122,11 @@ export type Database = {
           detector?: string
           endpoint?: string
           geo?: string | null
-          headers?: NonNullable<Json>
+          headers?: Json
           id?: string
           ip?: string
           is_demo?: boolean
-          metadata?: NonNullable<Json>
+          metadata?: Json
           method?: string
           occurred_at?: string
           request_body?: string | null
@@ -158,7 +156,6 @@ export type Database = {
           updated_at: string
           uses: number
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -197,18 +194,17 @@ export type Database = {
           actor_email: string | null
           actor_id: string | null
           created_at: string
-          details: NonNullable<Json>
+          details: Json
           id: string
           occurred_at: string
           target: string | null
         }
-        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string | null
           actor_id?: string | null
           created_at?: string
-          details?: NonNullable<Json>
+          details?: Json
           id?: string
           occurred_at?: string
           target?: string | null
@@ -218,7 +214,7 @@ export type Database = {
           actor_email?: string | null
           actor_id?: string | null
           created_at?: string
-          details?: NonNullable<Json>
+          details?: Json
           id?: string
           occurred_at?: string
           target?: string | null
@@ -242,7 +238,6 @@ export type Database = {
           source: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           active?: boolean
           blocked_at?: string
@@ -298,7 +293,6 @@ export type Database = {
           updated_at: string
           window_minutes: number
         }
-        ComputedFields: never
         Insert: {
           active_model_id?: string | null
           algorithm?: string
@@ -361,7 +355,6 @@ export type Database = {
           last_used_at: string | null
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -392,11 +385,11 @@ export type Database = {
           algorithm: string
           contamination: number
           created_at: string
-          feature_importance: NonNullable<Json>
+          feature_importance: Json
           features: string[]
           id: string
-          metrics: NonNullable<Json>
-          model: NonNullable<Json>
+          metrics: Json
+          model: Json
           n_estimators: number
           sample_size: number
           score_cutoff: number
@@ -406,17 +399,16 @@ export type Database = {
           training_samples: number
           version: number
         }
-        ComputedFields: never
         Insert: {
           active?: boolean
           algorithm?: string
           contamination?: number
           created_at?: string
-          feature_importance?: NonNullable<Json>
+          feature_importance?: Json
           features?: string[]
           id?: string
-          metrics?: NonNullable<Json>
-          model?: NonNullable<Json>
+          metrics?: Json
+          model?: Json
           n_estimators?: number
           sample_size?: number
           score_cutoff?: number
@@ -431,11 +423,11 @@ export type Database = {
           algorithm?: string
           contamination?: number
           created_at?: string
-          feature_importance?: NonNullable<Json>
+          feature_importance?: Json
           features?: string[]
           id?: string
-          metrics?: NonNullable<Json>
-          model?: NonNullable<Json>
+          metrics?: Json
+          model?: Json
           n_estimators?: number
           sample_size?: number
           score_cutoff?: number
@@ -455,7 +447,6 @@ export type Database = {
           id: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -485,7 +476,6 @@ export type Database = {
           scope: string
           updated_at: string
         }
-        ComputedFields: never
         Insert: {
           action?: string
           block_minutes?: number
@@ -522,11 +512,10 @@ export type Database = {
           ip: string | null
           is_demo: boolean
           message: string
-          metadata: NonNullable<Json>
+          metadata: Json
           occurred_at: string
           severity: Database["public"]["Enums"]["severity_level"]
         }
-        ComputedFields: never
         Insert: {
           actor?: string | null
           actor_id?: string | null
@@ -536,7 +525,7 @@ export type Database = {
           ip?: string | null
           is_demo?: boolean
           message: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           occurred_at?: string
           severity?: Database["public"]["Enums"]["severity_level"]
         }
@@ -549,7 +538,7 @@ export type Database = {
           ip?: string | null
           is_demo?: boolean
           message?: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           occurred_at?: string
           severity?: Database["public"]["Enums"]["severity_level"]
         }
@@ -561,7 +550,7 @@ export type Database = {
           created_at: string
           detector: string
           endpoint: string | null
-          features: NonNullable<Json>
+          features: Json
           id: string
           ip: string
           is_demo: boolean
@@ -570,13 +559,12 @@ export type Database = {
           reasons: string[]
           verdict: Database["public"]["Enums"]["verdict_type"]
         }
-        ComputedFields: never
         Insert: {
           confidence?: number
           created_at?: string
           detector?: string
           endpoint?: string | null
-          features?: NonNullable<Json>
+          features?: Json
           id?: string
           ip: string
           is_demo?: boolean
@@ -590,7 +578,7 @@ export type Database = {
           created_at?: string
           detector?: string
           endpoint?: string | null
-          features?: NonNullable<Json>
+          features?: Json
           id?: string
           ip?: string
           is_demo?: boolean
@@ -608,7 +596,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -628,7 +615,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      dashboard_metrics: { Args: Record<PropertyKey, never>; Returns: Json }
+      dashboard_metrics: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -638,7 +625,7 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       ml_model_summary: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           active: boolean
           algorithm: string
@@ -656,7 +643,7 @@ export type Database = {
           version: number
         }[]
       }
-      ml_scoring_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      ml_scoring_stats: { Args: never; Returns: Json }
       request_rate: {
         Args: { _minutes?: number }
         Returns: {
@@ -667,14 +654,14 @@ export type Database = {
         }[]
       }
       status_distribution: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           code: string
           count: number
         }[]
       }
       threat_categories: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           name: string
           value: number
