@@ -43,6 +43,9 @@ const NAV = [
   { to: "/api-docs", label: "API Docs", icon: BookOpen },
 ] as const;
 
+/** Pages hidden from the plain "user" role. */
+const STAFF_ONLY: readonly string[] = ["/test-lab", "/admin", "/api-docs"];
+
 export function ConsoleLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { theme, toggle } = useTheme();
@@ -64,7 +67,7 @@ export function ConsoleLayout({ children }: { children: ReactNode }) {
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-4">
-      {NAV.map(({ to, label, icon: Icon }) => {
+      {NAV.filter(({ to }) => role === "admin" || role === "analyst" || !STAFF_ONLY.includes(to)).map(({ to, label, icon: Icon }) => {
         const active = pathname === to || pathname.startsWith(`${to}/`);
         return (
           <Link

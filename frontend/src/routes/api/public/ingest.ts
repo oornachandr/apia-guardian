@@ -66,12 +66,16 @@ export const Route = createFileRoute("/api/public/ingest")({
         if (!key) return json({ error: "Missing x-ingest-key header" }, 401);
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: keyRow } = await supabaseAdmin
+        const { data: keyRow, error: keyError } = await supabaseAdmin
           .from("ingest_keys")
           .select("id,events_received")
           .eq("key", key)
           .eq("active", true)
           .maybeSingle();
+        if (keyError) {
+          console.error("[ingest] key lookup failed", keyError);
+          return json({ error: "Ingestion temporarily unavailable" }, 500);
+        }
         if (!keyRow) return json({ error: "Invalid or inactive ingest key" }, 401);
 
         let raw: unknown;
@@ -111,6 +115,7 @@ export const Route = createFileRoute("/api/public/ingest")({
             detector: "server-side rule + entropy ensemble",
             alertCreated: Boolean(result.alertId),
             blocked: result.blocked,
+            denylisted: result.denylisted,
             blockedUntil: result.blockedUntil,
           });
         }

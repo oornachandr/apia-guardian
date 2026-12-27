@@ -11,6 +11,8 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { ML_FEATURES, scoreOne, toRow } from "./isolation-forest";
+import { loadActiveModel } from "./ml.server";
 
 export type Admin = SupabaseClient<Database>;
 type Severity = Database["public"]["Enums"]["severity_level"];
@@ -42,6 +44,8 @@ export interface DetectionResult {
   features: Record<string, number>;
   alertId: string | null;
   blocked: boolean;
+  /** True when the source IP already had an unexpired block. */
+  denylisted: boolean;
   blockedUntil: string | null;
 }
 
@@ -55,6 +59,16 @@ const INJECTION = [
 ];
 
 const AUTOMATION = /(curl|python-requests|go-http-client|scrapy|nikto|sqlmap|nmap|httpclient)/i;
+
+const SECRET_KEYS = "password|passwd|pwd|secret|token|access_token|refresh_token|api_key|cvv|card_number";
+
+/** Masks credential values before a request body is stored. */
+export function redactBody(body: string | null | undefined): string | null {
+  if (!body) return null;
+  return body
+    .replace(new RegExp(`("(?:${SECRET_KEYS})"\\s*:\\s*)("(?:[^"\\\\]|\\\\.)*"|\\d+)`, "gi"), '$1"[redacted]"')
+    .replace(new RegExp(`\\b(${SECRET_KEYS})=[^&\\s]*`, "gi"), "$1=[redacted]");
+}
 
 function entropy(values: number[]) {
   if (values.length === 0) return 0;
@@ -114,12 +128,19 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
     admin.from("detection_settings").select("*").eq("id", "default").maybeSingle(),
     admin
       .from("blocked_ips")
-      .select("id,hits")
+      .select("id,hits,expires_at,permanent")
       .eq("ip", event.ip)
       .eq("active", true)
       .limit(1)
       .maybeSingle(),
   ]);
+
+  // An expired block must stop counting, and must free the unique "active IP" slot.
+  let block = blockedRes.data;
+  if (block && !block.permanent && block.expires_at && new Date(block.expires_at) <= now) {
+    await admin.from("blocked_ips").update({ active: false }).eq("id", block.id);
+    block = null;
+  }
 
   const recent = recentIpRes.data ?? [];
   const tokenRows = (tokenRes.data ?? []) as { ip: string; token_valid: boolean | null; status_code: number }[];
@@ -205,9 +226,38 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
     reasons.push(`high status-code entropy (${statusEntropy})`);
     score += 0.1;
   }
-  if (blockedRes.data) {
+  if (block) {
     reasons.push("source IP is already on the denylist");
     score += 0.25;
+  }
+
+  // Isolation Forest: add its weight when the trained model calls this window anomalous.
+  // A model failure must not stop monitoring, so fall back to rules only.
+  let detector = "rule-based";
+  let mlScore: number | null = null;
+  if (settings?.ml_enabled !== false) {
+    try {
+      const model = await loadActiveModel(admin);
+      if (model) {
+        const vector = {
+          requests_per_minute: requestsPerMinute,
+          failed_requests: failedRequests,
+          avg_response_time: avgResponseTime,
+          login_attempts: loginAttempts,
+          status_code_entropy: statusEntropy,
+          token_failures: tokenFailures,
+          distinct_ips_per_token: distinctIpsPerToken,
+        };
+        mlScore = Number(scoreOne(model.forest, toRow(vector, [...ML_FEATURES])).toFixed(4));
+        detector = "isolation-forest";
+        if (mlScore >= model.cutoff) {
+          reasons.push(`isolation-forest anomaly (${mlScore} >= ${model.cutoff})`);
+          score += Number(settings?.ml_weight ?? 0.45);
+        }
+      }
+    } catch (error) {
+      console.error("[detection] model scoring failed, using rules only", error);
+    }
   }
 
   score = Math.min(1, Number(score.toFixed(3)));
@@ -223,6 +273,7 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
     token_failures: tokenFailures,
     distinct_ips_per_token: distinctIpsPerToken,
     hourly_requests: hourlyRequests,
+    ...(mlScore === null ? {} : { ml_score: mlScore }),
   };
 
   const { data: request, error: requestError } = await admin
@@ -241,8 +292,8 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
       token_valid: event.tokenValid ?? null,
       verdict,
       anomaly_score: score,
-      detector: settings?.mode ?? "rule-based",
-      request_body: event.requestBody ?? null,
+      detector,
+      request_body: redactBody(event.requestBody),
       headers: event.headers ?? {},
       metadata: { source: event.source ?? "external", reasons },
     })
@@ -258,8 +309,8 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
       endpoint: event.endpoint,
       verdict,
       confidence: score,
-      detector: settings?.mode ?? "rule-based",
-      is_ml: (settings?.mode ?? "rule-based") !== "rule-based",
+      detector,
+      is_ml: mlScore !== null,
       features,
       reasons,
     })
@@ -304,11 +355,12 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
     if ((rateLimitBreached && blockAction === "block") || score >= 0.9) {
       const minutes = ipPolicy?.block_minutes ?? 60;
       blockedUntil = new Date(now.getTime() + minutes * 60_000).toISOString();
-      if (blockedRes.data) {
+      if (block) {
+        if (block.permanent) blockedUntil = null;
         await admin
           .from("blocked_ips")
-          .update({ hits: (blockedRes.data.hits ?? 0) + 1, expires_at: blockedUntil, active: true })
-          .eq("id", blockedRes.data.id);
+          .update({ hits: (block.hits ?? 0) + 1, expires_at: blockedUntil })
+          .eq("id", block.id);
       } else {
         await admin.from("blocked_ips").insert({
           ip: event.ip,
@@ -374,6 +426,7 @@ export async function processEvent(admin: Admin, event: IngestEvent): Promise<De
     features,
     alertId,
     blocked,
+    denylisted: Boolean(block),
     blockedUntil,
   };
 }

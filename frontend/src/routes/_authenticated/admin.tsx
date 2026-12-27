@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/require-staff";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { KeyRound, ShieldCheck, SlidersHorizontal, UserCog } from "lucide-react";
@@ -21,6 +22,7 @@ import {
 } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: requireStaff,
   head: () => ({
     meta: [
       { title: "Admin Panel — Sentinel" },

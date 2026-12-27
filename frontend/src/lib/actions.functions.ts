@@ -39,7 +39,7 @@ const policySchema = z.object({
 });
 
 const settingsSchema = z.object({
-  mode: z.enum(["rule-based", "external-ml"]),
+  mode: z.enum(["rule-based", "external-ml", "isolation-forest"]),
   scoreThreshold: z.number().min(0.05).max(0.99),
   contamination: z.number().min(0.001).max(0.5),
   windowMinutes: z.number().int().min(1).max(120),

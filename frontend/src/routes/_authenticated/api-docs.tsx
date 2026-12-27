@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/require-staff";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Copy, Terminal } from "lucide-react";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/api-docs")({
+  beforeLoad: requireStaff,
   head: () => ({
     meta: [
       { title: "API Reference — Sentinel" },

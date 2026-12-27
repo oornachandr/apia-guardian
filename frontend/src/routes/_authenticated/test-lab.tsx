@@ -1,3 +1,4 @@
+import { requireStaff } from "@/lib/require-staff";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ingestTestEvent, runScenario } from "@/lib/monitoring.functions";
 
 export const Route = createFileRoute("/_authenticated/test-lab")({
+  beforeLoad: requireStaff,
   head: () => ({
     meta: [
       { title: "Security Test Lab — Sentinel" },
